@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#172554">
+  <meta name="description" content="Görselleri temizleyip A4 PDF'e dönüştüren çevrimdışı uygulama.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>WhitePrint – A4 Görsel Düzenleyici</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="logo">W</div><div><strong>WhitePrint</strong><small>Görselden A4 PDF'e</small></div></div>
+    <div class="top-actions"><span id="offlineStatus" class="status">● Hazır</span><button id="installBtn" class="button ghost hidden">Uygulamayı yükle</button></div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">YEREL • GİZLİ • ÇEVRİMDIŞI</p>
+        <h1>Görsellerini yazdırmaya hazırla.</h1>
+        <p class="muted">Arka planı beyazlat, görselleri A4 sayfalara yerleştir ve tek PDF oluştur. Fotoğrafların cihazından çıkmaz.</p>
+      </div>
+      <div class="paper-art" aria-hidden="true"><div class="paper"><i></i><i></i><i></i><b></b><b></b><b></b></div></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><div><h2>1. Görselleri ekle</h2><p class="muted">JPG, PNG veya WebP • Birden fazla seçim yapabilirsin.</p></div><span id="fileCount" class="counter">0 görsel</span></div>
+      <label id="dropZone" class="dropzone">
+        <input id="fileInput" type="file" accept="image/*" multiple>
+        <span class="upload-icon">＋</span>
+        <strong>Görselleri seç veya buraya sürükle</strong>
+        <small>Bilgisayarda sürükle-bırak desteklenir.</small>
+      </label>
+      <div id="imageList" class="image-list empty">Henüz görsel eklenmedi.</div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><div><h2>2. Arka planı beyazlat</h2><p class="muted">Beyaza yakın pikseller saf beyaza çevrilir; renkli figürler korunmaya çalışılır.</p></div></div>
+      <div class="control-grid">
+        <label class="field"><span>Varsayılan beyazlık eşiği <b id="thresholdValue">245</b></span><input id="threshold" type="range" min="210" max="255" value="245"><small>Düşük değer daha fazla açık tonu beyazlatır. Her görselin kartından ayrı eşik de belirleyebilirsin.</small></label>
+        <label class="checkline"><input id="cleanBg" type="checkbox" checked><span><b>Arka plan temizliği açık</b><small>İşlem orijinal dosyaları değiştirmez; yalnızca PDF çıktısına uygulanır.</small></span></label>
+      </div>
+      <div class="compare-wrap">
+        <div class="preview-head"><strong>Öncesi / sonrası karşılaştırma</strong><span class="muted">İlk görsel üzerinden</span></div>
+        <div class="compare-stage" id="compareStage"><span class="compare-label before">Orijinal</span><span class="compare-label after">Beyazlatılmış</span><img id="compareOriginal" alt=""><div class="compare-after" id="compareAfter"><img id="compareProcessed" alt=""></div><div class="compare-divider" id="compareDivider"></div></div>
+        <label class="field compare-slider"><span>Karşılaştırma çizgisi</span><input id="compareRange" type="range" min="0" max="100" value="50"></label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><div><h2>3. A4 sayfa düzeni</h2><p class="muted">Tek PDF içinde bir veya daha fazla sayfa oluştur.</p></div></div>
+      <div class="settings-grid">
+        <label class="field"><span>Yerleşim</span><select id="mode"><option value="grid">Bir sayfada birden fazla görsel</option><option value="individual">Her görsel ayrı sayfa</option></select></label>
+        <label class="field" id="perPageWrap"><span>Sayfa başına görsel</span><select id="perPage"><option>1</option><option>2</option><option selected>4</option><option>6</option><option>9</option></select></label>
+        <label class="field"><span>Sayfa yönü</span><select id="orientation"><option value="portrait">Dikey</option><option value="landscape">Yatay</option></select></label>
+        <label class="field"><span>Kenar boşluğu</span><select id="margin"><option value="5">5 mm – Dar</option><option value="8" selected>8 mm – Önerilen</option><option value="12">12 mm – Güvenli</option><option value="15">15 mm – Geniş</option></select></label>
+        <label class="field"><span>PDF çözünürlüğü</span><select id="dpi"><option value="150">150 DPI – Dengeli</option><option value="300" selected>300 DPI – Yüksek kalite</option></select></label>
+      </div>
+      <p class="muted edit-note">Görselleri önizlemede sürükleyerek sıralayabilirsin. Kartlardan döndürebilir, kırpma modunu ve görsele özel beyazlık eşiğini ayarlayabilirsin.</p>
+      <div class="hint"><span>ⓘ</span><span>Yazıcıların çoğu kenardan kenara baskı yapamaz. 8–12 mm boşluk, kenar kesilmelerini azaltır. Kesin baskı alanı yazıcı modeline bağlıdır.</span></div>
+      <div class="preview-head"><strong>Sayfa önizleme</strong><span id="pageSummary" class="muted">PDF henüz oluşturulmadı</span></div>
+      <div id="preview" class="preview"><div class="preview-empty">Önizleme için görsel ekle.</div></div>
+      <button id="makePdf" class="button primary" disabled><span>↓</span> A4 PDF oluştur</button>
+      <div id="progress" class="progress hidden"><div id="progressBar"></div></div>
+      <p id="message" class="message" role="status"></p>
+    </section>
+
+    <footer>WhitePrint • Görseller yalnızca bu cihazda işlenir. PDF oluşturma için internet gerekmez.</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

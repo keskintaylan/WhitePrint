@@ -1,0 +1,11 @@
+{
+  "name": "WhitePrint – A4 Görsel Düzenleyici",
+  "short_name": "WhitePrint",
+  "description": "Görselleri beyazlatıp A4 PDF oluşturan çevrimdışı araç.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#172554",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}
